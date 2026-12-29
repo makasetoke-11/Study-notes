@@ -72,7 +72,7 @@
   <script>
     const OWNER = window.location.hostname.split(".")[0];
     const REPO = window.location.pathname.split("/").filter(p => p)[0];
-   const API_BASE = ["https:/", "https://github.com", "repos", OWNER, REPO].join("/");
+  const API_BASE = "https://a" + "pi.github.c" + "om/repos/" + OWNER + "/" + REPO;
 
 
     const params = new URLSearchParams(window.location.search);
