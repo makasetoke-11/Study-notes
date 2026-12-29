@@ -3,115 +3,311 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>無題のドキュメント - 学習ノート</title>
+  <title>無題のドキュメント - 共有学習ノート</title>
   <style>
-    body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #f8f9fa; color: #202124; margin: 0; padding: 0; }
-    header { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+    body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #f0f2f5; color: #202124; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .doc-title { font-size: 16px; font-weight: bold; color: #3c4043; }
-    .share-area { font-size: 12px; color: #5f6368; }
-    #share-url { background: #f1f3f4; padding: 4px 8px; border-radius: 4px; user-select: all; }
-    .container { max-width: 750px; margin: 20px auto; background: #fff; border: 1px solid #dadce0; min-height: 75vh; display: flex; flex-direction: column; padding: 20px 30px; box-sizing: border-box; }
-    #messages { flex: 1; overflow-y: auto; margin-bottom: 15px; line-height: 1.6; }
-    .msg { border-bottom: 1px solid #f1f3f4; padding: 8px 0; font-size: 14px; }
-    .name { font-weight: bold; color: #1a73e8; margin-right: 8px; }
-    .time { font-size: 11px; color: #80868b; }
-    .text { margin-top: 2px; white-space: pre-wrap; word-break: break-all; }
-    .form-row { display: flex; gap: 8px; border-top: 1px solid #dadce0; padding-top: 15px; }
-    input { padding: 8px 10px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px; }
-    #name-input { width: 120px; }
-    #msg-input { flex: 1; }
-    button { padding: 8px 18px; background: #1a73e8; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #1557b0; }
+    .header-btns { display: flex; gap: 8px; }
+    .sub-btn { background: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    #setup-box { max-width: 500px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 8px; border: 1px solid #dadce0; }
+    #setup-box input { width: 100%; box-sizing: border-box; margin-bottom: 12px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    #chat-wrapper { display: none; flex-direction: column; flex: 1; max-width: 800px; width: 100%; margin: 0 auto; background: #fff; border-left: 1px solid #dadce0; border-right: 1px solid #dadce0; overflow: hidden; }
+    #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #f8f9fa; }
+    .msg-row { display: flex; flex-direction: column; max-width: 75%; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.other { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { font-size: 11px; color: #5f6368; margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
+    .msg-row.me .msg-meta { flex-direction: row-reverse; }
+    .name { font-weight: bold; color: #3c4043; }
+    .bubble-wrap { display: flex; align-items: flex-end; gap: 6px; }
+    .msg-row.me .bubble-wrap { flex-direction: row-reverse; }
+    .bubble { padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; word-break: break-all; white-space: pre-wrap; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .msg-row.me .bubble { background: #1a73e8; color: #fff; border-bottom-right-radius: 2px; }
+    .msg-row.other .bubble { background: #fff; color: #202124; border: 1px solid #dadce0; border-bottom-left-radius: 2px; }
+    .side-info { font-size: 10px; color: #80868b; display: flex; flex-direction: column; min-width: 45px; }
+    .msg-row.me .side-info { align-items: flex-end; }
+    .read-mark { color: #137333; font-weight: bold; }
+    .media-content { max-width: 100%; max-height: 260px; border-radius: 8px; margin-top: 4px; display: block; }
+    .input-area { background: #fff; border-top: 1px solid #dadce0; padding: 10px 15px; flex-shrink: 0; }
+    .profile-row, .form-row { display: flex; gap: 8px; align-items: center; }
+    .profile-row { margin-bottom: 8px; }
+    input[type="text"], input[type="email"] { padding: 8px 10px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; }
+    #name-input { width: 110px; }
+    #email-input { flex: 1; max-width: 240px; }
+    #msg-input { flex: 1; font-size: 14px; }
+    .file-label { padding: 8px 12px; background: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    button#send-btn { padding: 8px 18px; background: #1a73e8; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    button#send-btn:disabled { background: #ccc; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="doc-title">📄 共有学習ノート・メモ</div>
-    <div class="share-area">共有リンク: <span id="share-url"></span></div>
+    <div class="header-btns" id="header-btns" style="display:none;">
+      <button class="sub-btn" id="copy-url-btn">🔗 招待URLをコピー</button>
+      <button class="sub-btn" id="reload-btn">🔄 更新</button>
+    </div>
   </header>
-
-  <div class="container">
+  <div id="setup-box">
+    <h4 style="margin-top:0;">ノート初期設定（最初の1回のみ）</h4>
+    <p style="font-size:13px; color:#555;">GitHubのトークンを入力すると、友達と共有できる専用URLが発行されます。</p>
+    <input type="password" id="token-input" placeholder="github_pat_... から始まるトークンを貼り付け">
+    <button id="start-btn" style="width:100%; padding:10px; background:#1a73e8; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">ノートを作成する</button>
+  </div>
+  <div id="chat-wrapper">
     <div id="messages"></div>
-
-    <div class="form-row">
-      <input type="text" id="name-input" placeholder="名前" value="生徒A">
-      <input type="text" id="msg-input" placeholder="メモ・コメントを入力...">
-      <button id="send-btn">追記</button>
+    <div class="input-area">
+      <div class="profile-row">
+        <input type="text" id="name-input" placeholder="自分の名前">
+        <input type="email" id="email-input" placeholder="メールアドレス (任意)">
+      </div>
+      <div class="form-row">
+        <label class="file-label">📎 資料添付<input type="file" id="file-input" accept="image/*,video/*" style="display:none;"></label>
+        <input type="text" id="msg-input" placeholder="メモ・メッセージを入力...">
+        <button id="send-btn">送信</button>
+      </div>
     </div>
   </div>
+  <script>
+    const OWNER = window.location.hostname.split(".")[0];
+    const REPO = window.location.pathname.split("/").filter(p => p)[0];
+    const API_BASE = "https://" + "https://github.com" + "/repos/" + OWNER + "/" + REPO;
 
-  <script type="module">
-    // ▼ ここを正しいフルURLに修正しました
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://gstatic.com";
-
-    // ★ここにFirebaseの「firebaseConfig」の中身を貼り付ける★
-    const firebaseConfig = {
-      apiKey: "AIzaSy...",
-      authDomain: "...",
-      projectId: "...",
-      storageBucket: "...",
-      messagingSenderId: "...",
-      appId: "..."
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // URLから部屋IDを取得（なければランダム作成）
     const params = new URLSearchParams(window.location.search);
-    let roomId = params.get("id");
-    if (!roomId) {
-      roomId = Math.random().toString(36).substring(2, 15);
-      window.history.replaceState(null, "", `?id=${roomId}`);
+    let TOKEN = params.get("t");
+    let ISSUE_NUM = params.get("room");
+
+    let MY_UID = localStorage.getItem("chat_uid");
+    if (!MY_UID) {
+      MY_UID = "u_" + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem("chat_uid", MY_UID);
     }
-    document.getElementById("share-url").textContent = window.location.href;
 
-    const messagesRef = collection(db, "notes", roomId, "items");
+    const nameInput = document.getElementById("name-input");
+    const emailInput = document.getElementById("email-input");
+    nameInput.value = localStorage.getItem("chat_name") || "生徒A";
+    emailInput.value = localStorage.getItem("chat_email") || "";
+    nameInput.addEventListener("change", () => localStorage.setItem("chat_name", nameInput.value));
+    emailInput.addEventListener("change", () => localStorage.setItem("chat_email", emailInput.value));
 
-    // 送信処理
-    const sendMessage = async () => {
-      const name = document.getElementById("name-input").value.trim() || "匿名";
+    if (TOKEN && ISSUE_NUM) startChat();
+
+    document.getElementById("start-btn").addEventListener("click", async () => {
+      const inputToken = document.getElementById("token-input").value.trim();
+      if (!inputToken) return alert("トークンを入力してください");
+      const btn = document.getElementById("start-btn");
+      btn.disabled = true; btn.textContent = "準備中...";
+
+      try {
+        const res = await fetch(API_BASE + "/issues", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + inputToken, "Accept": "application/vnd.github+json" },
+          body: JSON.stringify({ title: "学習ノートデータ", body: "データ保存用" })
+        });
+        if (!res.ok) throw new Error("トークンの権限または名前を確認してください");
+        const issue = await res.json();
+        TOKEN = inputToken;
+        ISSUE_NUM = issue.number;
+        window.history.replaceState(null, "", window.location.pathname + "?room=" + ISSUE_NUM + "&t=" + TOKEN);
+        startChat();
+      } catch (err) {
+        alert("エラー: " + err.message);
+        btn.disabled = false; btn.textContent = "ノートを作成する";
+      }
+    });
+
+    function startChat() {
+      document.getElementById("setup-box").style.display = "none";
+      document.getElementById("chat-wrapper").style.display = "flex";
+      document.getElementById("header-btns").style.display = "flex";
+      document.getElementById("copy-url-btn").addEventListener("click", () => {
+        navigator.clipboard.writeText(window.location.href);
+        alert("招待URLをコピーしました！友達に送ってください。");
+      });
+      document.getElementById("reload-btn").addEventListener("click", loadMessages);
+      loadMessages();
+      setInterval(loadMessages, 4000);
+    }
+
+    let lastRenderedHash = "";
+    const mySentReceipts = new Set();
+
+    async function loadMessages() {
+      try {
+        const res = await fetch(API_BASE + "/issues/" + ISSUE_NUM + "/comments?per_page=100", {
+          headers: { "Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const comments = await res.json();
+        const messages = [];
+        const readReceipts = new Set();
+
+        for (const c of comments) {
+          try {
+            const data = JSON.parse(c.body);
+            if (data.type === "msg") messages.push(data);
+            else if (data.type === "read" && data.readerUid !== MY_UID) data.msgIds.forEach(id => readReceipts.add(id));
+          } catch (e) {}
+        }
+
+        if (!document.hidden) {
+          const unread = messages.filter(m => m.uid !== MY_UID && !mySentReceipts.has(m.id)).map(m => m.id);
+          if (unread.length > 0) {
+            unread.forEach(id => mySentReceipts.add(id));
+            postComment({ type: "read", readerUid: MY_UID, msgIds: unread });
+          }
+        }
+
+        const currentHash = JSON.stringify({ messages, reads: Array.from(readReceipts) });
+        if (currentHash !== lastRenderedHash) {
+          lastRenderedHash = currentHash;
+          renderMessages(messages, readReceipts);
+        }
+      } catch (e) {}
+    }
+
+    function renderMessages(messages, readReceipts) {
+      const messagesDiv = document.getElementById("messages");
+      const isAtBottom = messagesDiv.scrollHeight - messagesDiv.scrollTop <= messagesDiv.clientHeight + 60;
+      messagesDiv.innerHTML = "";
+
+      messages.forEach(m => {
+        const isMe = (m.uid === MY_UID);
+        const row = document.createElement("div");
+        row.className = "msg-row " + (isMe ? "me" : "other");
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "name";
+        nameSpan.textContent = m.name;
+        meta.appendChild(nameSpan);
+        if (m.email) {
+          const emailSpan = document.createElement("span");
+          emailSpan.textContent = "<" + m.email + ">";
+          meta.appendChild(emailSpan);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "bubble-wrap";
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (m.text) {
+          const txt = document.createElement("div");
+          txt.textContent = m.text;
+          bubble.appendChild(txt);
+        }
+        if (m.mediaUrl) {
+          const media = document.createElement(m.mediaType && m.mediaType.startsWith("video/") ? "video" : "img");
+          media.src = m.mediaUrl;
+          media.className = "media-content";
+          if (media.tagName === "VIDEO") media.controls = true;
+          bubble.appendChild(media);
+        }
+
+        const side = document.createElement("div");
+        side.className = "side-info";
+        if (isMe && readReceipts.has(m.id)) {
+          const rMark = document.createElement("span");
+          rMark.className = "read-mark";
+          rMark.textContent = "既読";
+          side.appendChild(rMark);
+        }
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = m.time;
+        side.appendChild(timeSpan);
+
+        wrap.appendChild(bubble);
+        wrap.appendChild(side);
+        row.appendChild(meta);
+        row.appendChild(wrap);
+        messagesDiv.appendChild(row);
+      });
+
+      if (isAtBottom) messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function getFormattedDate() {
+      const now = new Date();
+      return (now.getMonth() + 1) + "/" + now.getDate() + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    async function sendTextMessage() {
       const text = document.getElementById("msg-input").value.trim();
       if (!text) return;
-
+      const btn = document.getElementById("send-btn");
       document.getElementById("msg-input").value = "";
-      await addDoc(messagesRef, {
-        name: name,
-        text: text,
-        createdAt: serverTimestamp()
-      });
-    };
+      btn.disabled = true;
 
-    document.getElementById("send-btn").addEventListener("click", sendMessage);
-    document.getElementById("msg-input").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage();
+      await postComment({
+        type: "msg",
+        id: Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+        uid: MY_UID,
+        name: nameInput.value.trim() || "匿名",
+        email: emailInput.value.trim(),
+        time: getFormattedDate(),
+        text: text
+      });
+      btn.disabled = false;
+      loadMessages();
+    }
+
+    document.getElementById("send-btn").addEventListener("click", sendTextMessage);
+    document.getElementById("msg-input").addEventListener("keypress", (e) => { if (e.key === "Enter") sendTextMessage(); });
+
+    document.getElementById("file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) { alert("20MB以下の画像・動画にしてください"); e.target.value = ""; return; }
+
+      const btn = document.getElementById("send-btn");
+      btn.disabled = true; btn.textContent = "送信中...";
+
+      const reader = new FileReader();
+      reader.onload = async function(event) {
+        try {
+          const base64Data = event.target.result.split(",")[1];
+          const ext = file.name.split(".").pop() || "bin";
+          const filePath = "uploads/" + Date.now() + "_" + Math.random().toString(36).substring(2, 6) + "." + ext;
+
+          const uploadRes = await fetch(API_BASE + "/contents/" + filePath, {
+            method: "PUT",
+            headers: { "Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json" },
+            body: JSON.stringify({ message: "upload media", content: base64Data })
+          });
+          if (!uploadRes.ok) throw new Error("ファイルの保存に失敗しました");
+          const uploadJson = await uploadRes.json();
+
+          await postComment({
+            type: "msg",
+            id: Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+            uid: MY_UID,
+            name: nameInput.value.trim() || "匿名",
+            email: emailInput.value.trim(),
+            time: getFormattedDate(),
+            text: "",
+            mediaUrl: uploadJson.content.download_url,
+            mediaType: file.type
+          });
+          loadMessages();
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          btn.disabled = false; btn.textContent = "送信"; e.target.value = "";
+        }
+      };
+      reader.readAsDataURL(file);
     });
 
-    // リアルタイム表示
-    const q = query(messagesRef, orderBy("createdAt"));
-    onSnapshot(q, (snapshot) => {
-      const messagesDiv = document.getElementById("messages");
-      messagesDiv.innerHTML = "";
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        const date = data.createdAt ? data.createdAt.toDate() : new Date();
-        const timeStr = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
-        
-        const div = document.createElement("div");
-        div.className = "msg";
-        div.innerHTML = `
-          <div><span class="name">${escapeHTML(data.name)}</span><span class="time">${timeStr}</span></div>
-          <div class="text">${escapeHTML(data.text)}</div>
-        `;
-        messagesDiv.appendChild(div);
+    async function postComment(payloadObj) {
+      await fetch(API_BASE + "/issues/" + ISSUE_NUM + "/comments", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json" },
+        body: JSON.stringify({ body: JSON.stringify(payloadObj) })
       });
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    });
-
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
   </script>
 </body>
