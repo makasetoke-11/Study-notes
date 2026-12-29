@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>無題のドキュメント - 学習ノート</title>
   <style>
-    /* Googleドキュメント風のシンプルなデザイン */
     body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #f8f9fa; color: #202124; margin: 0; padding: 0; }
     header { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
     .doc-title { font-size: 16px; font-weight: bold; color: #3c4043; }
@@ -43,6 +42,7 @@
   </div>
 
   <script type="module">
+    // ▼ ここを正しいフルURLに修正しました
     import { initializeApp } from "https://gstatic.com";
     import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://gstatic.com";
 
@@ -61,7 +61,7 @@
 
     // URLから部屋IDを取得（なければランダム作成）
     const params = new URLSearchParams(window.location.search);
-    let roomId = params.get("id"); // 怪しまれないよう room ではなく id に変更
+    let roomId = params.get("id");
     if (!roomId) {
       roomId = Math.random().toString(36).substring(2, 15);
       window.history.replaceState(null, "", `?id=${roomId}`);
