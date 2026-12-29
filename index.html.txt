@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>無題のドキュメント - 学習ノート</title>
+  <style>
+    /* Googleドキュメント風のシンプルなデザイン */
+    body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background: #f8f9fa; color: #202124; margin: 0; padding: 0; }
+    header { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .doc-title { font-size: 16px; font-weight: bold; color: #3c4043; }
+    .share-area { font-size: 12px; color: #5f6368; }
+    #share-url { background: #f1f3f4; padding: 4px 8px; border-radius: 4px; user-select: all; }
+    .container { max-width: 750px; margin: 20px auto; background: #fff; border: 1px solid #dadce0; min-height: 75vh; display: flex; flex-direction: column; padding: 20px 30px; box-sizing: border-box; }
+    #messages { flex: 1; overflow-y: auto; margin-bottom: 15px; line-height: 1.6; }
+    .msg { border-bottom: 1px solid #f1f3f4; padding: 8px 0; font-size: 14px; }
+    .name { font-weight: bold; color: #1a73e8; margin-right: 8px; }
+    .time { font-size: 11px; color: #80868b; }
+    .text { margin-top: 2px; white-space: pre-wrap; word-break: break-all; }
+    .form-row { display: flex; gap: 8px; border-top: 1px solid #dadce0; padding-top: 15px; }
+    input { padding: 8px 10px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px; }
+    #name-input { width: 120px; }
+    #msg-input { flex: 1; }
+    button { padding: 8px 18px; background: #1a73e8; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1557b0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="doc-title">📄 共有学習ノート・メモ</div>
+    <div class="share-area">共有リンク: <span id="share-url"></span></div>
+  </header>
+
+  <div class="container">
+    <div id="messages"></div>
+
+    <div class="form-row">
+      <input type="text" id="name-input" placeholder="名前" value="生徒A">
+      <input type="text" id="msg-input" placeholder="メモ・コメントを入力...">
+      <button id="send-btn">追記</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://gstatic.com";
+
+    // ★ここにFirebaseの「firebaseConfig」の中身を貼り付ける★
+    const firebaseConfig = {
+      apiKey: "AIzaSy...",
+      authDomain: "...",
+      projectId: "...",
+      storageBucket: "...",
+      messagingSenderId: "...",
+      appId: "..."
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // URLから部屋IDを取得（なければランダム作成）
+    const params = new URLSearchParams(window.location.search);
+    let roomId = params.get("id"); // 怪しまれないよう room ではなく id に変更
+    if (!roomId) {
+      roomId = Math.random().toString(36).substring(2, 15);
+      window.history.replaceState(null, "", `?id=${roomId}`);
+    }
+    document.getElementById("share-url").textContent = window.location.href;
+
+    const messagesRef = collection(db, "notes", roomId, "items");
+
+    // 送信処理
+    const sendMessage = async () => {
+      const name = document.getElementById("name-input").value.trim() || "匿名";
+      const text = document.getElementById("msg-input").value.trim();
+      if (!text) return;
+
+      document.getElementById("msg-input").value = "";
+      await addDoc(messagesRef, {
+        name: name,
+        text: text,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    document.getElementById("send-btn").addEventListener("click", sendMessage);
+    document.getElementById("msg-input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    // リアルタイム表示
+    const q = query(messagesRef, orderBy("createdAt"));
+    onSnapshot(q, (snapshot) => {
+      const messagesDiv = document.getElementById("messages");
+      messagesDiv.innerHTML = "";
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        const date = data.createdAt ? data.createdAt.toDate() : new Date();
+        const timeStr = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+        
+        const div = document.createElement("div");
+        div.className = "msg";
+        div.innerHTML = `
+          <div><span class="name">${escapeHTML(data.name)}</span><span class="time">${timeStr}</span></div>
+          <div class="text">${escapeHTML(data.text)}</div>
+        `;
+        messagesDiv.appendChild(div);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
